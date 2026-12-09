@@ -36,6 +36,9 @@ jobs:
             npx cap add android
           fi
 
+      - name: Generate Android icons and splash assets
+        run: npx --yes @capacitor/assets@3 generate --android
+
       - name: Sync Capacitor
         run: npx cap sync android
 
