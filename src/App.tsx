@@ -499,6 +499,12 @@ export default function App() {
   return (
     <div
       className={`min-h-dvh w-full text-zinc-100 flex flex-col transition-[filter,background-color] duration-300 landscape:h-dvh landscape:overflow-hidden ${brightnessClass}`}
+      style={{
+        paddingTop: 'env(safe-area-inset-top)',
+        paddingRight: 'env(safe-area-inset-right)',
+        paddingBottom: 'env(safe-area-inset-bottom)',
+        paddingLeft: 'env(safe-area-inset-left)',
+      }}
     >
       {/* Compact Top Utility & Equipment Legend Strip */}
       <header className="px-4 sm:px-6 pt-3 pb-2 landscape:pt-1 landscape:pb-1 landscape:px-3 shrink-0 max-w-7xl w-full mx-auto">
