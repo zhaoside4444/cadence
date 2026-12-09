@@ -24,9 +24,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
@@ -42,6 +39,9 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
       - name: Build debug APK
         run: cd android && ./gradlew assembleDebug
 
@@ -50,3 +50,4 @@ jobs:
         with:
           name: cadence-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
