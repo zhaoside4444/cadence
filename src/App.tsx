@@ -498,12 +498,12 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-dvh w-full text-zinc-100 flex flex-col transition-[filter,background-color] duration-300 ${brightnessClass}`}
+      className={`min-h-dvh w-full text-zinc-100 flex flex-col transition-[filter,background-color] duration-300 landscape:h-dvh landscape:overflow-hidden ${brightnessClass}`}
     >
       {/* Compact Top Utility & Equipment Legend Strip */}
-      <header className="px-4 sm:px-6 pt-3 pb-2 shrink-0 max-w-7xl w-full mx-auto">
+      <header className="px-4 sm:px-6 pt-3 pb-2 landscape:pt-1 landscape:pb-1 landscape:px-3 shrink-0 max-w-7xl w-full mx-auto">
         {!isFocusMode && !isExpandedTimer && (
-          <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-white/8">
+          <div className="flex items-center justify-between gap-4 pb-2.5 landscape:pb-1 landscape:gap-2 border-b border-white/8">
             <div className="flex items-baseline gap-3 min-w-0">
               <span className="font-display text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0">
                 CADENCE
@@ -592,7 +592,7 @@ export default function App() {
         )}
 
         {/* Ultra-compact top equipment legend (always visible, highlights active block gear) */}
-        <div className={isFocusMode || isExpandedTimer ? 'pt-0.5 pb-1' : 'pt-2'}>
+        <div className={isFocusMode || isExpandedTimer ? 'pt-0.5 pb-1 landscape:py-0.5' : 'pt-2 landscape:pt-1'}>
           <EquipmentLegendBar
             equipmentList={data.equipment}
             highlightedIds={activeEquipmentIds}
@@ -601,10 +601,10 @@ export default function App() {
       </header>
 
       {/* Fullscreen Bento Grid Dashboard: Tile 1 (Chrono) + Tile 2 (Action en cours) */}
-      <main className="flex-1 px-4 sm:px-6 pb-4 sm:pb-6 pt-1 max-w-7xl w-full mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-3.5 sm:gap-5 min-h-0">
+      <main className="flex-1 px-4 sm:px-6 pb-4 sm:pb-6 pt-1 landscape:px-3 landscape:py-1.5 max-w-7xl w-full mx-auto flex flex-col landscape:grid landscape:grid-cols-12 lg:grid lg:grid-cols-12 gap-3.5 sm:gap-5 landscape:gap-2 min-h-0 overflow-hidden">
         {activeBlock ? (
           <>
-            <div className={`${isExpandedTimer ? 'lg:col-span-12 flex-1' : 'lg:col-span-5'} flex flex-col`}>
+            <div className={`${isExpandedTimer ? 'landscape:col-span-12 lg:col-span-12 flex-1' : 'landscape:col-span-5 lg:col-span-5'} flex flex-col min-h-0`}>
               <TimerEngineTile
                 block={activeBlock}
                 phase={timerSnapshot.phase}
@@ -628,7 +628,7 @@ export default function App() {
             </div>
 
             {!isExpandedTimer ? (
-              <div className="lg:col-span-7 flex-1 flex flex-col min-h-0">
+              <div className="landscape:col-span-7 lg:col-span-7 flex-1 flex flex-col min-h-0">
                 <ActiveBlockTile
                   block={activeBlock}
                   blockIndex={safeBlockIndex}
@@ -642,7 +642,7 @@ export default function App() {
                 />
               </div>
             ) : (
-              <div className="lg:col-span-12 px-2 py-1 flex items-center justify-between gap-3 text-xs sm:text-sm text-zinc-400">
+              <div className="landscape:col-span-12 lg:col-span-12 px-2 py-1 flex items-center justify-between gap-3 text-xs sm:text-sm text-zinc-400">
                 <span className="font-display font-bold text-zinc-200 truncate">
                   {activeBlock.title}
                 </span>

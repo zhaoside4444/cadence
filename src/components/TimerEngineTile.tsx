@@ -125,8 +125,8 @@ export const TimerEngineTile: React.FC<TimerEngineTileProps> = ({
       aria-label={isRunning ? 'Mettre le chrono en pause' : 'Démarrer le chrono'}
       onClick={onToggleRun}
       onKeyDown={handleTileKeyDown}
-      className={`relative flex flex-col justify-between rounded-3xl border p-5 sm:p-6 cursor-pointer select-none transition-colors duration-200 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
-        isExpandedTimer ? 'flex-1 min-h-[72dvh]' : ''
+      className={`relative flex flex-col justify-between rounded-3xl border p-5 sm:p-6 landscape:p-3 landscape:sm:p-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+        isExpandedTimer ? 'flex-1 min-h-[72dvh] landscape:min-h-0' : 'landscape:flex-1 landscape:min-h-0'
       } ${theme.bg} ${theme.border}`}
     >
       {/* Top phase bar + block format + quick Dim / Fullscreen buttons */}
@@ -187,20 +187,20 @@ export const TimerEngineTile: React.FC<TimerEngineTileProps> = ({
       </div>
 
       {/* Giant Timer Display */}
-      <div className="my-4 sm:my-6 flex flex-col items-center justify-center text-center">
+      <div className="my-4 sm:my-6 landscape:my-1 flex flex-col items-center justify-center text-center min-h-0">
         <div
           className="font-mono-tabular font-extrabold tracking-tight leading-none text-white"
           style={{
             fontSize: isExpandedTimer
-              ? 'clamp(5.5rem, 24vw, 11rem)'
-              : 'clamp(4.25rem, 16vw, 7.25rem)',
+              ? 'clamp(4.5rem, min(24vw, 34vh), 11rem)'
+              : 'clamp(3.4rem, min(16vw, 28vh), 7.25rem)',
           }}
         >
           {formatClock(displaySeconds)}
         </div>
 
         {/* Sub-metrics row */}
-        <div className="mt-3 flex items-center justify-center gap-5 text-sm sm:text-base font-medium text-zinc-300">
+        <div className="mt-3 landscape:mt-1.5 flex items-center justify-center gap-5 landscape:gap-3 text-sm sm:text-base landscape:text-sm font-medium text-zinc-300">
           {block.timerType === 'EMOM' && (
             <>
               <span className="font-mono-tabular">
@@ -247,7 +247,7 @@ export const TimerEngineTile: React.FC<TimerEngineTileProps> = ({
       </div>
 
       {/* Progress bar + Secondary tactile buttons */}
-      <div className="space-y-3">
+      <div className="space-y-3 landscape:space-y-1.5">
         <div className="h-2 w-full overflow-hidden rounded-full bg-black/35">
           <div
             className={`h-full transition-all duration-200 ${theme.bar}`}
@@ -256,14 +256,14 @@ export const TimerEngineTile: React.FC<TimerEngineTileProps> = ({
         </div>
 
         <div
-          className="flex items-center justify-between gap-2 pt-1"
+          className="flex items-center justify-between gap-2 pt-1 landscape:pt-0"
           onClick={(e) => e.stopPropagation()}
         >
           <button
             type="button"
             onClick={onReset}
             disabled={!hasStarted && amrapRounds === 0}
-            className="min-h-[44px] px-4 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-35 disabled:pointer-events-none text-zinc-100 text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[44px] landscape:min-h-[38px] px-4 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-35 disabled:pointer-events-none text-zinc-100 text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-4 h-4" />
             Réinitialiser
@@ -273,7 +273,7 @@ export const TimerEngineTile: React.FC<TimerEngineTileProps> = ({
             <button
               type="button"
               onClick={onIncrementRound}
-              className="min-h-[44px] px-5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[44px] landscape:min-h-[38px] px-5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               +1 Tour ({amrapRounds})
@@ -283,7 +283,7 @@ export const TimerEngineTile: React.FC<TimerEngineTileProps> = ({
               type="button"
               onClick={onSkipInterval}
               disabled={!hasStarted || phase === 'done'}
-              className="min-h-[44px] px-4 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-35 disabled:pointer-events-none text-zinc-100 text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[44px] landscape:min-h-[38px] px-4 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-35 disabled:pointer-events-none text-zinc-100 text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
             >
               <SkipForward className="w-4 h-4" />
               Suivant

@@ -63,11 +63,11 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
     <section
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#14181F] p-5 sm:p-7 min-h-0"
+      className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#14181F] p-5 sm:p-7 landscape:p-3 landscape:sm:p-4 min-h-0 overflow-hidden"
     >
       {/* Top Block Header + Switcher */}
-      <div>
-        <div className="flex items-start justify-between gap-4">
+      <div className="shrink-0">
+        <div className="flex items-start justify-between gap-4 landscape:gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs sm:text-sm text-zinc-400">
               <span>{block.moment}</span>
@@ -80,7 +80,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
                 </>
               )}
             </div>
-            <h2 className="font-display mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-white truncate">
+            <h2 className="font-display mt-1 landscape:mt-0.5 text-2xl sm:text-3xl landscape:text-xl font-bold tracking-tight text-white truncate">
               {block.title}
             </h2>
           </div>
@@ -115,7 +115,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
           <div
             role="tablist"
             aria-label="Blocs de la séance"
-            className="mt-4 flex items-center gap-1.5 overflow-x-auto pb-1"
+            className="mt-4 landscape:mt-2 flex items-center gap-1.5 overflow-x-auto pb-1 shrink-0"
           >
             {allBlocks.map((b, idx) => {
               const active = idx === blockIndex;
@@ -142,7 +142,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
       </div>
 
       {/* Exercise Content Area */}
-      <div className="mt-5 flex-1 flex flex-col justify-center">
+      <div className="mt-5 landscape:mt-2 flex-1 flex flex-col justify-start min-h-0 overflow-y-auto pr-1">
         {block.items.length === 0 ? (
           <div className="py-10 text-center text-zinc-400 text-sm">
             Aucun exercice dans ce bloc. Ouvrez l’Atelier pour ajouter des exercices.
@@ -165,7 +165,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
               return (
                 <li
                   key={item.id}
-                  className={`py-3.5 sm:py-4 flex items-center justify-between gap-3 transition-opacity ${
+                  className={`py-3.5 sm:py-4 landscape:py-2 flex items-center justify-between gap-3 transition-opacity ${
                     isChecked ? 'opacity-45' : 'opacity-100'
                   }`}
                 >
@@ -185,7 +185,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-display text-xl sm:text-2xl lg:text-[26px] font-bold tracking-tight text-white leading-tight">
+                        <span className="font-display text-xl sm:text-2xl lg:text-[26px] landscape:text-lg font-bold tracking-tight text-white leading-tight">
                           {isAltActive ? altLabel : primaryLabel}
                         </span>
                         {eqList.map((eq) => (
@@ -210,7 +210,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
 
                   {/* XXL Prescription */}
                   {item.prescription && (
-                    <div className="font-mono-tabular text-xl sm:text-2xl lg:text-3xl font-extrabold text-emerald-400 whitespace-nowrap shrink-0 pl-2">
+                    <div className="font-mono-tabular text-xl sm:text-2xl lg:text-3xl landscape:text-xl font-extrabold text-emerald-400 whitespace-nowrap shrink-0 pl-2">
                       {item.prescription}
                     </div>
                   )}
@@ -220,7 +220,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
           </ul>
         ) : (
           /* POOL / PIOCHE MODE: Column Bento Cards for AMRAP */
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 landscape:grid-cols-3 gap-3 sm:gap-3.5 landscape:gap-2">
             {block.items.map((item) => {
               const ex = exercisesMap.get(item.exerciseId);
               if (!ex) return null;
@@ -243,7 +243,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
                       setActivePoolId(isHighlighted ? null : item.id);
                     }
                   }}
-                  className={`rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between gap-3 cursor-pointer transition-colors select-none min-h-[104px] ${
+                  className={`rounded-2xl border p-3.5 sm:p-4 landscape:p-2.5 flex flex-col justify-between gap-3 landscape:gap-1.5 cursor-pointer transition-colors select-none min-h-[104px] landscape:min-h-[84px] ${
                     isHighlighted
                       ? 'bg-emerald-950/60 border-emerald-400/70'
                       : 'bg-[#1B2029] border-white/8 hover:border-white/20'
@@ -289,7 +289,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
 
       {/* Subtle footer hint when idle */}
       {!isFocusMode && totalBlocks > 1 && (
-        <div className="mt-4 pt-3 border-t border-white/6 flex items-center justify-between text-xs text-zinc-500">
+        <div className="mt-4 landscape:mt-1 pt-3 landscape:pt-1 border-t border-white/6 flex items-center justify-between text-xs text-zinc-500 shrink-0 landscape:hidden sm:landscape:flex">
           <span>
             {block.displayMode === 'pool'
               ? 'Mode Pioche · Touchez un exercice pour le repérer'
