@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Equipment, Exercise, WorkoutBlock } from '../types/workout';
 import { formatClock } from '../utils/storage';
@@ -37,6 +37,23 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
   const touchStartY = useRef<number | null>(null);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [activePoolId, setActivePoolId] = useState<string | null>(null);
+  const prevRoundRef = useRef(currentRound);
+
+  // Reset per-round checkmarks when user validates a round (AMRAP/FREE).
+  useEffect(() => {
+    if ((block.timerType === 'AMRAP' || block.timerType === 'FREE') && currentRound > prevRoundRef.current) {
+      setCheckedItems({});
+      setActivePoolId(null);
+    }
+    prevRoundRef.current = currentRound;
+  }, [currentRound, block.timerType]);
+
+  // Reset local UI state when switching block.
+  useEffect(() => {
+    setCheckedItems({});
+    setActivePoolId(null);
+    prevRoundRef.current = currentRound;
+  }, [block.id]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (isFocusMode) return;
