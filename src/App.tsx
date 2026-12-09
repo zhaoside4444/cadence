@@ -28,6 +28,30 @@ export default function App() {
   const [wakeLockEnabled, setWakeLockEnabled] = useState(true);
   const [dimOnActive, setDimOnActive] = useState<DimLevel>('eco');
   const [isExpandedTimer, setIsExpandedTimer] = useState(false);
+  const studioOpenRef = useRef(false);
+  const expandedRef = useRef(false);
+
+  useEffect(() => { studioOpenRef.current = studioOpen; }, [studioOpen]);
+  useEffect(() => { expandedRef.current = isExpandedTimer; }, [isExpandedTimer]);
+
+  // Handle Android/browser back button: close overlays instead of exiting.
+  useEffect(() => {
+    const onPopState = () => {
+      if (studioOpenRef.current) {
+        studioOpenRef.current = false;
+        setStudioOpen(false);
+        return;
+      }
+      if (expandedRef.current) {
+        expandedRef.current = false;
+        setIsExpandedTimer(false);
+        return;
+      }
+      // At home: default behavior (exit app / leave page).
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Timer engine state
   const [isRunning, setIsRunning] = useState(false);
@@ -458,7 +482,8 @@ export default function App() {
         handleReset();
         setData(imported);
         setActiveBlockIdx(0);
-        setStudioOpen(false);
+        if (window.history.state?.screen === 'studio') window.history.back();
+        else setStudioOpen(false);
       } catch {
         window.alert('Fichier de sauvegarde invalide.');
       }
@@ -482,8 +507,13 @@ export default function App() {
   const handleToggleExpandTimer = useCallback(() => {
     setIsExpandedTimer((prev) => {
       const next = !prev;
-      if (next && !fullscreen.isFullscreen) {
-        fullscreen.enterFullscreen();
+      if (next) {
+        window.history.pushState({ __cadence: true, screen: 'expanded' }, '');
+        if (!fullscreen.isFullscreen) {
+          fullscreen.enterFullscreen();
+        }
+      } else {
+        if (window.history.state?.screen === 'expanded') window.history.back();
       }
       return next;
     });
@@ -587,7 +617,7 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setStudioOpen(true)}
+                onClick={() => { window.history.pushState({ __cadence: true, screen: 'studio' }, ''); setStudioOpen(true); }}
                 className="min-h-[44px] px-3.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
               >
                 <SlidersHorizontal className="w-4 h-4 shrink-0" />
@@ -687,7 +717,10 @@ export default function App() {
         isOpen={studioOpen}
         data={data}
         activeProgram={activeProgram}
-        onClose={() => setStudioOpen(false)}
+        onClose={() => {
+          if (window.history.state?.screen === 'studio') window.history.back();
+          else setStudioOpen(false);
+        }}
         onUpdateData={setData}
         onResetToDefault={handleResetToDefault}
         onExportData={handleExportData}

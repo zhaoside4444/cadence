@@ -316,6 +316,12 @@ export const StudioDrawer: React.FC<StudioDrawerProps> = ({
       aria-modal="true"
       aria-label="Atelier de création de séance"
       className="fixed inset-0 z-50 flex flex-col bg-[#0B0D10]"
+      style={{
+        paddingTop: 'env(safe-area-inset-top)',
+        paddingRight: 'env(safe-area-inset-right)',
+        paddingBottom: 'env(safe-area-inset-bottom)',
+        paddingLeft: 'env(safe-area-inset-left)',
+      }}
     >
       {/* Top Studio Header */}
       <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-3 border-b border-white/10 bg-[#14181F] shrink-0">
