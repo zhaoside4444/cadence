@@ -537,7 +537,7 @@ export default function App() {
       }}
     >
       {/* Compact Top Utility & Equipment Legend Strip */}
-      <header className="px-4 sm:px-6 pt-3 pb-2 landscape:pt-1 landscape:pb-1 landscape:px-3 shrink-0 max-w-7xl w-full mx-auto">
+      <header className={`px-4 sm:px-6 pt-3 pb-2 landscape:px-3 shrink-0 max-w-7xl w-full mx-auto ${isFocusMode ? 'landscape:pt-0 landscape:pb-0 landscape:h-0 landscape:overflow-hidden' : 'landscape:pt-1 landscape:pb-1'}`}>
         {!isFocusMode && !isExpandedTimer && (
           <div className="flex items-center justify-between gap-4 pb-2.5 landscape:pb-1 landscape:gap-2 border-b border-white/8">
             <div className="flex items-baseline gap-3 min-w-0">
@@ -628,7 +628,7 @@ export default function App() {
         )}
 
         {/* Ultra-compact top equipment legend (always visible, highlights active block gear) */}
-        <div className={isFocusMode || isExpandedTimer ? 'pt-0.5 pb-1 landscape:py-0.5' : 'pt-2 landscape:pt-1'}>
+        <div className={isFocusMode ? 'pt-0.5 pb-1 landscape:hidden' : isExpandedTimer ? 'pt-0.5 pb-1 landscape:py-0.5' : 'pt-2 landscape:pt-1'}>
           <EquipmentLegendBar
             equipmentList={data.equipment}
             highlightedIds={activeEquipmentIds}
@@ -673,6 +673,9 @@ export default function App() {
                   exercisesMap={exercisesMap}
                   equipmentMap={equipmentMap}
                   isFocusMode={isFocusMode}
+                  isTimerRunning={isRunning}
+                  hasStarted={hasStarted}
+                  currentRound={timerSnapshot.currentRound}
                   onSelectBlock={handleSelectBlock}
                   onToggleVariant={handleToggleVariant}
                 />

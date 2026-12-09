@@ -12,6 +12,9 @@ interface ActiveBlockTileProps {
   exercisesMap: Map<string, Exercise>;
   equipmentMap: Map<string, Equipment>;
   isFocusMode: boolean;
+  isTimerRunning: boolean;
+  hasStarted: boolean;
+  currentRound: number;
   onSelectBlock: (index: number) => void;
   onToggleVariant: (blockId: string, itemId: string) => void;
 }
@@ -24,6 +27,9 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
   exercisesMap,
   equipmentMap,
   isFocusMode,
+  isTimerRunning,
+  hasStarted,
+  currentRound,
   onSelectBlock,
   onToggleVariant,
 }) => {
@@ -80,7 +86,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
                 </>
               )}
             </div>
-            <h2 className="font-display mt-1 landscape:mt-0.5 text-2xl sm:text-3xl landscape:text-xl font-bold tracking-tight text-white truncate">
+            <h2 className={`font-display mt-1 landscape:mt-0.5 text-2xl sm:text-3xl landscape:text-xl font-bold tracking-tight text-white truncate ${isFocusMode ? 'landscape:text-lg' : ''}`}>
               {block.title}
             </h2>
           </div>
@@ -115,7 +121,7 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
           <div
             role="tablist"
             aria-label="Blocs de la séance"
-            className="mt-4 landscape:mt-2 flex items-center gap-1.5 overflow-x-auto pb-1 shrink-0"
+            className={`mt-4 landscape:mt-2 flex items-center gap-1.5 overflow-x-auto pb-1 shrink-0 ${isFocusMode ? 'landscape:hidden' : ''}`}
           >
             {allBlocks.map((b, idx) => {
               const active = idx === blockIndex;
@@ -161,12 +167,20 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
               const altLabel = ex.alternative || '';
               const isAltActive = hasAlt && item.activeVariant === 'alternative';
               const isChecked = Boolean(checkedItems[item.id]);
+              const isCurrent = hasStarted && block.items.length > 0 && (currentRound - 1) % block.items.length === idx;
+              const isUpcoming = hasStarted && !isCurrent && isTimerRunning;
 
               return (
                 <li
                   key={item.id}
-                  className={`py-3.5 sm:py-4 landscape:py-2 flex items-center justify-between gap-3 transition-opacity ${
-                    isChecked ? 'opacity-45' : 'opacity-100'
+                  className={`py-3.5 sm:py-4 landscape:py-2 px-2 -mx-2 rounded-xl flex items-center justify-between gap-3 transition-all ${
+                    isCurrent
+                      ? 'bg-emerald-500/15 ring-1 ring-emerald-400/50 opacity-100'
+                      : isChecked
+                        ? 'opacity-40'
+                        : isUpcoming
+                          ? 'opacity-55'
+                          : 'opacity-100'
                   }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0 flex-1">
@@ -185,9 +199,14 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-display text-xl sm:text-2xl lg:text-[26px] landscape:text-lg font-bold tracking-tight text-white leading-tight">
+                        <span className={`font-display text-xl sm:text-2xl lg:text-[26px] landscape:text-lg font-bold tracking-tight leading-tight ${isCurrent ? 'text-emerald-200' : 'text-white'}`}>
                           {isAltActive ? altLabel : primaryLabel}
                         </span>
+                        {isCurrent && (
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-400/20 text-emerald-300 text-[10px] font-bold tracking-wide uppercase shrink-0">
+                            En cours
+                          </span>
+                        )}
                         {eqList.map((eq) => (
                           <EquipmentBadge key={eq.id} equipment={eq} size="md" />
                         ))}
@@ -221,7 +240,9 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
         ) : (
           /* POOL / PIOCHE MODE: Column Bento Cards for AMRAP */
           <div className="grid grid-cols-2 lg:grid-cols-3 landscape:grid-cols-3 gap-3 sm:gap-3.5 landscape:gap-2">
-            {block.items.map((item) => {
+            {(() => {
+              const firstUndoneIdx = block.items.findIndex((it) => !checkedItems[it.id]);
+              return block.items.map((item, idx) => {
               const ex = exercisesMap.get(item.exerciseId);
               if (!ex) return null;
               const eqList = ex.equipmentIds
@@ -229,24 +250,34 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
                 .filter((e): e is Equipment => Boolean(e));
               const hasAlt = Boolean(ex.alternative && ex.alternative.trim().length > 0);
               const isAltActive = hasAlt && item.activeVariant === 'alternative';
-              const isHighlighted = activePoolId === item.id;
+              const isDonePool = Boolean(checkedItems[item.id]);
+              const isCurrentPool = hasStarted && !isDonePool && idx === firstUndoneIdx;
+              const isHighlighted = activePoolId === item.id || isCurrentPool;
 
               return (
                 <div
                   key={item.id}
-                  onClick={() => setActivePoolId(isHighlighted ? null : item.id)}
+                  onClick={() => {
+                    toggleChecked(item.id);
+                    setActivePoolId(item.id);
+                  }}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setActivePoolId(isHighlighted ? null : item.id);
+                      toggleChecked(item.id);
+                      setActivePoolId(item.id);
                     }
                   }}
-                  className={`rounded-2xl border p-3.5 sm:p-4 landscape:p-2.5 flex flex-col justify-between gap-3 landscape:gap-1.5 cursor-pointer transition-colors select-none min-h-[104px] landscape:min-h-[84px] ${
-                    isHighlighted
-                      ? 'bg-emerald-950/60 border-emerald-400/70'
-                      : 'bg-[#1B2029] border-white/8 hover:border-white/20'
+                  className={`rounded-2xl border p-3.5 sm:p-4 landscape:p-2.5 flex flex-col justify-between gap-3 landscape:gap-1.5 cursor-pointer transition-all select-none min-h-[104px] landscape:min-h-[84px] ${
+                    isCurrentPool
+                      ? 'bg-emerald-950/70 border-emerald-400/80 ring-1 ring-emerald-400/40'
+                      : isDonePool
+                        ? 'bg-emerald-950/25 border-emerald-500/25 opacity-60'
+                        : activePoolId === item.id
+                          ? 'bg-emerald-950/60 border-emerald-400/70'
+                          : 'bg-[#1B2029] border-white/8 hover:border-white/20'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -282,7 +313,8 @@ export const ActiveBlockTile: React.FC<ActiveBlockTileProps> = ({
                   </div>
                 </div>
               );
-            })}
+            });
+            })()}
           </div>
         )}
       </div>
